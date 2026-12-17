@@ -45,6 +45,7 @@ exports.createUser = async (req, res) => {
       password,
       role,
       contactNumber,
+      specialization,
       zone,
       state,
       hq,
@@ -67,6 +68,11 @@ exports.createUser = async (req, res) => {
       return res.status(400).json({ message: 'Login Email and User Email must match exactly' });
     }
 
+    // Every PRT (physio) must have a specialization so patients can see it on their physio card
+    if ((role || 'prt') === 'prt' && !String(specialization || '').trim()) {
+      return res.status(400).json({ message: 'Specialization is required for a PRT' });
+    }
+
     const existing = await User.findOne({ loginEmail: loginEmail.toLowerCase().trim() });
     if (existing) return res.status(409).json({ message: 'A user with this login email already exists' });
 
@@ -80,6 +86,7 @@ exports.createUser = async (req, res) => {
       password,
       role: role || 'prt',
       contactNumber,
+      specialization: typeof specialization === 'string' ? specialization.trim() : undefined,
       zone,
       state,
       hq,
@@ -101,7 +108,7 @@ exports.createUser = async (req, res) => {
 // PUT /api/users/:id  ("Edit PRT Data")
 exports.updateUser = async (req, res) => {
   try {
-    const { name, loginEmail, reportingManagerEmail, zone, isInactive, contactNumber, state, hq, canCreateSessions, profilePicture } = req.body;
+    const { name, loginEmail, reportingManagerEmail, zone, isInactive, contactNumber, specialization, state, hq, canCreateSessions, profilePicture } = req.body;
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ message: 'User not found' });
 
@@ -111,6 +118,7 @@ exports.updateUser = async (req, res) => {
     if (zone !== undefined) user.zone = zone;
     if (isInactive !== undefined) user.isInactive = isInactive;
     if (contactNumber !== undefined) user.contactNumber = contactNumber;
+    if (specialization !== undefined) user.specialization = String(specialization).trim();
     if (state !== undefined) user.state = state;
     if (hq !== undefined) user.hq = hq;
     if (canCreateSessions !== undefined) user.canCreateSessions = canCreateSessions === true;

@@ -17,6 +17,7 @@ const {
   setAssignedPrts,
   addRating,
   getRatings,
+  getPatientPhysios,
 } = require('../controllers/patientController');
 
 router.use(protect);
@@ -27,6 +28,7 @@ router.get('/', getAllPatients);
 router.get('/:id', getPatientById);
 router.get('/:id/sessions', getPatientSessions);
 router.get('/:id/medicines', getPatientMedicines);
+router.get('/:id/physios', getPatientPhysios);
 
 // Ratings: patients give them, only admins (and the patient themself, for their own
 // current stars) can read them back.

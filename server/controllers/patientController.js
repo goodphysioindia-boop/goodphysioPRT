@@ -373,6 +373,50 @@ exports.getRatings = async (req, res) => {
   }
 };
 
+// GET /api/patients/:id/physios
+// The physio(s) looking after this patient, for the patient's "Your Physiotherapist" card:
+// the PRT who registered them plus any PRTs an admin assigned. Only public-facing details
+// are returned (name, photo, specialization, PRT id, average rating, patients treated).
+exports.getPatientPhysios = async (req, res) => {
+  try {
+    const patient = await Patient.findById(req.params.id).select('addedBy assignedPRTs assignedDoctor');
+    if (!patient) return res.status(404).json({ message: 'Patient not found' });
+
+    const denyReason = checkPatientAccess(patient, req.user);
+    if (denyReason) return res.status(403).json({ message: denyReason });
+
+    const ids = [...new Set([String(patient.addedBy), ...(patient.assignedPRTs || []).map(String)])];
+    const prts = await User.find({ _id: { $in: ids }, role: 'prt', isInactive: { $ne: true } })
+      .select('name prtId profilePicture specialization')
+      .lean();
+
+    const physios = await Promise.all(
+      prts.map(async (prt) => {
+        const patientIds = await Patient.find(Patient.handledBy(prt._id)).distinct('_id');
+        const [agg] = await Rating.aggregate([
+          { $match: { patient: { $in: patientIds } } },
+          { $group: { _id: null, sum: { $sum: '$stars' }, count: { $sum: 1 } } },
+        ]);
+        return {
+          _id: prt._id,
+          name: prt.name,
+          prtId: prt.prtId,
+          profilePicture: prt.profilePicture || '',
+          specialization: prt.specialization || '',
+          patientsTreated: patientIds.length,
+          rating: { average: agg ? agg.sum / agg.count : 0, count: agg ? agg.count : 0 },
+        };
+      })
+    );
+
+    // Registering PRT first, then the extra assigned ones
+    physios.sort((a, b) => ids.indexOf(String(a._id)) - ids.indexOf(String(b._id)));
+    res.json(physios);
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to fetch physiotherapist details', error: err.message });
+  }
+};
+
 // DELETE /api/patients/:id
 exports.deletePatient = async (req, res) => {
   try {

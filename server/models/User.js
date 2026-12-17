@@ -16,6 +16,8 @@ const userSchema = new mongoose.Schema(
     linkedPatient: { type: mongoose.Schema.Types.ObjectId, ref: 'Patient' },
 
     contactNumber: { type: String, trim: true },
+    // Physio's area of expertise (e.g. "Neuro & Ortho Rehab Specialist"). Shown to patients on their physio card.
+    specialization: { type: String, trim: true },
     zone: { type: String, enum: ['East', 'West', 'North', 'South', 'Central', ''], default: '' },
     state: { type: String, trim: true },
     hq: { type: String, trim: true },

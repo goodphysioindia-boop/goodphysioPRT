@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { LogOut, KeyRound, Mail, Phone, MapPin, Building2 } from 'lucide-react';
+import { LogOut, KeyRound, Mail, Phone, MapPin, Building2, Stethoscope } from 'lucide-react';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import Modal from '../components/Modal';
@@ -45,6 +45,7 @@ export default function Me() {
   const rows = [
     { icon: Mail, label: 'Login Email', value: user?.loginEmail },
     { icon: Phone, label: 'Contact Number', value: user?.contactNumber || '-' },
+    ...(user?.role === 'prt' ? [{ icon: Stethoscope, label: 'Specialization', value: user?.specialization || '-' }] : []),
     { icon: MapPin, label: 'Zone', value: user?.zone || '-' },
     { icon: Building2, label: 'HQ', value: user?.hq || '-' },
   ];

@@ -28,7 +28,7 @@ export default function AdminPrts() {
   const addOpen = params.get('add') === '1';
 
   const [form, setForm] = useState({
-    name: '', loginEmail: '', userEmail: '', password: '', role: 'prt', contactNumber: '',
+    name: '', loginEmail: '', userEmail: '', password: '', role: 'prt', contactNumber: '', specialization: '',
     zone: '', state: '', hq: '', reportingManagerEmail: '', agency: '', rbm: '', team: '', profilePicture: '',
   });
 
@@ -73,11 +73,12 @@ export default function AdminPrts() {
     const { name, loginEmail, userEmail, password } = form;
     if (!name || !loginEmail || !userEmail || !password) return toast.error('Please fill all required fields');
     if (loginEmail.toLowerCase() !== userEmail.toLowerCase()) return toast.error('Login Email and User Email must match');
+    if (form.role === 'prt' && !form.specialization.trim()) return toast.error('Please enter the physio specialization');
     setSaving(true);
     try {
       await api.post('/users', form);
       toast.success('User created');
-      setForm({ name: '', loginEmail: '', userEmail: '', password: '', role: 'prt', contactNumber: '', zone: '', state: '', hq: '', reportingManagerEmail: '', agency: '', rbm: '', team: '', profilePicture: '' });
+      setForm({ name: '', loginEmail: '', userEmail: '', password: '', role: 'prt', contactNumber: '', specialization: '', zone: '', state: '', hq: '', reportingManagerEmail: '', agency: '', rbm: '', team: '', profilePicture: '' });
       closeModal();
       load();
     } catch (err) {
@@ -135,6 +136,7 @@ export default function AdminPrts() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold text-slate-900">{u.name}</p>
                     <p className="truncate text-xs text-slate-400">{u.prtId ? `${u.prtId} · ` : ''}{u.loginEmail}</p>
+                    {u.specialization && <p className="truncate text-xs text-slate-500">{u.specialization}</p>}
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       <span className="badge bg-brand-50 text-brand-700">{u.zone || 'No Zone'}</span>
                       {u.isInactive && <span className="badge bg-red-50 text-red-600">Inactive</span>}
@@ -215,6 +217,9 @@ export default function AdminPrts() {
         <TextField label="Temporary Password" required type="text" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} placeholder="Min 6 characters" />
         <SelectField label="Role" required options={ROLES} value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))} />
         <TextField label="Contact Number" required value={form.contactNumber} onChange={(e) => setForm((f) => ({ ...f, contactNumber: e.target.value }))} />
+        {form.role === 'prt' && (
+          <TextField label="Specialization" required value={form.specialization} onChange={(e) => setForm((f) => ({ ...f, specialization: e.target.value }))} placeholder="e.g. Neuro & Ortho Rehab Specialist" />
+        )}
         <SelectField label="Zone" required options={ZONES} value={form.zone} onChange={(e) => setForm((f) => ({ ...f, zone: e.target.value }))} />
         <TextField label="State" required value={form.state} onChange={(e) => setForm((f) => ({ ...f, state: e.target.value }))} />
         <TextField label="HQ" required value={form.hq} onChange={(e) => setForm((f) => ({ ...f, hq: e.target.value }))} />

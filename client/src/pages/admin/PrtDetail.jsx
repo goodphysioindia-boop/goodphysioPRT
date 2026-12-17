@@ -139,6 +139,7 @@ export default function PrtDetail() {
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-lg font-bold text-slate-900">{prt.name}</h1>
             <p className="text-xs text-slate-400">{prt.prtId || 'No PRT ID'}</p>
+            {prt.specialization && <p className="text-xs text-slate-500">{prt.specialization}</p>}
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
               <span className="badge bg-brand-50 text-brand-700">{prt.zone || 'No Zone'}</span>
               <span className={`badge ${prt.isInactive ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-600'}`}>

@@ -22,6 +22,7 @@ export default function EditPrt() {
         setForm({
           name: data.name,
           loginEmail: data.loginEmail,
+          specialization: data.specialization || '',
           reportingManagerEmail: data.reportingManagerEmail || '',
           zone: data.zone || '',
           isInactive: data.isInactive,
@@ -56,6 +57,7 @@ export default function EditPrt() {
         <ImagePickerField name={form.name} value={form.profilePicture} onChange={(url) => setForm((f) => ({ ...f, profilePicture: url }))} />
         <TextField label="PRT Name" required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
         <TextField label="Email" required type="email" value={form.loginEmail} onChange={(e) => setForm((f) => ({ ...f, loginEmail: e.target.value }))} />
+        <TextField label="Specialization" value={form.specialization} onChange={(e) => setForm((f) => ({ ...f, specialization: e.target.value }))} placeholder="e.g. Neuro & Ortho Rehab Specialist" />
         <TextField label="PRT Manager Email" type="email" value={form.reportingManagerEmail} onChange={(e) => setForm((f) => ({ ...f, reportingManagerEmail: e.target.value }))} />
         <SelectField label="Zone" options={ZONES} value={form.zone} onChange={(e) => setForm((f) => ({ ...f, zone: e.target.value }))} />
         <ToggleField label="Is Inactive" checked={form.isInactive} onChange={(v) => setForm((f) => ({ ...f, isInactive: v }))} />

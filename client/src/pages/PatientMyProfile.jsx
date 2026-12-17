@@ -7,10 +7,12 @@ import { FullPageSpinner, EmptyState } from '../components/Ui';
 import ProfilePictureUploader from '../components/ProfilePictureUploader';
 import { SubscriptionBadge, SubscriptionBanner } from '../components/SubscriptionBadge';
 import { getSubscriptionStatus, fmtSubDate } from '../utils/subscription';
+import PhysioCard from '../components/PhysioCard';
 
 export default function PatientMyProfile() {
   const { user } = useAuth();
   const [data, setData] = useState(null);
+  const [physios, setPhysios] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -23,6 +25,10 @@ export default function PatientMyProfile() {
       .then(({ data }) => setData(data))
       .catch(() => toast.error('Failed to load your profile'))
       .finally(() => setLoading(false));
+    api
+      .get(`/patients/${user.linkedPatient}/physios`)
+      .then(({ data }) => setPhysios(data || []))
+      .catch(() => {});
   }, [user]);
 
   if (loading) return <FullPageSpinner />;
@@ -71,6 +77,10 @@ export default function PatientMyProfile() {
           <p className="text-xs text-slate-400">These details were entered by your PRT or clinic admin.</p>
         </div>
       </div>
+
+      {physios.map((ph) => (
+        <PhysioCard key={ph._id} physio={ph} />
+      ))}
 
       <SubscriptionBanner status={subStatus} patientView />
 
